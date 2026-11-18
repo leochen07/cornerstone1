@@ -1,7 +1,7 @@
 import time
 import onewire
 import ds18x20
-from machine import Pin, SoftI2C, time_pulse_us
+from machine import Pin, I2C, time_pulse_us
 from calcs import getSpeedOfSound, getEchoDistance, getWheelSpeed, getStoppingDistance, shouldBrake
 from lcd import Lcd
 
@@ -17,13 +17,12 @@ echo = Pin(1, Pin.IN)
 hall = Pin(15, Pin.IN, Pin.PULL_UP)
 resetButton = Pin(11, Pin.IN, Pin.PULL_UP)
 screenButton = Pin(12, Pin.IN, Pin.PULL_UP)
-brakeLed = Pin(25, Pin.OUT)
+brakeLed = Pin("LED", Pin.OUT)
 
-lcd = Lcd(SoftI2C(sda=Pin(19), scl=Pin(18)))
+lcd = Lcd(I2C(1, sda=Pin(18), scl=Pin(19), freq=400000))
 tempSensor = ds18x20.DS18X20(onewire.OneWire(Pin(14)))
 roms = tempSensor.scan()
-if roms:
-    tempSensor.convert_temp()
+tempSensor.convert_temp()
 
 pulses = 0
 
@@ -60,7 +59,7 @@ lastSpeedTime = time.ticks_ms()
 while True:
     now = time.ticks_ms()
 
-    if roms and time.ticks_diff(now, lastTempTime) > 1000:
+    if time.ticks_diff(now, lastTempTime) > 1000:
         tempC = tempSensor.read_temp(roms[0])
         tempSensor.convert_temp()
         lastTempTime = now
