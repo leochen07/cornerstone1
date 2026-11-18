@@ -3,7 +3,7 @@ import onewire
 import ds18x20
 from machine import Pin, I2C, time_pulse_us
 from calcs import getSpeedOfSound, getEchoDistance, getWheelSpeed, getStoppingDistance, shouldBrake
-from lcd import Lcd
+from pico_i2c_lcd import I2cLcd
 
 BRAKE_DECEL = 4.0
 DELAY = 0.2
@@ -19,7 +19,8 @@ resetButton = Pin(11, Pin.IN, Pin.PULL_UP)
 screenButton = Pin(12, Pin.IN, Pin.PULL_UP)
 brakeLed = Pin("LED", Pin.OUT)
 
-lcd = Lcd(I2C(1, sda=Pin(18), scl=Pin(19), freq=400000))
+i2c = I2C(1, sda=Pin(18), scl=Pin(19), freq=400000)
+lcd = I2cLcd(i2c, i2c.scan()[0], 2, 16)
 tempSensor = ds18x20.DS18X20(onewire.OneWire(Pin(14)))
 roms = tempSensor.scan()
 tempSensor.convert_temp()
@@ -33,6 +34,13 @@ def countPulse(pin):
 
 
 hall.irq(trigger=Pin.IRQ_FALLING, handler=countPulse)
+
+
+def showLines(line1, line2):
+    lcd.move_to(0, 0)
+    lcd.putstr("{:<16}".format(line1)[:16])
+    lcd.move_to(0, 1)
+    lcd.putstr("{:<16}".format(line2)[:16])
 
 
 def readDistance(soundSpeed):
@@ -90,11 +98,11 @@ while True:
         lastSpeedTime = now
 
         if braking:
-            lcd.show("E-BRAKE", "Dist {:.2f} m".format(dist))
+            showLines("E-BRAKE", "Dist {:.2f} m".format(dist))
         elif screen == 0:
-            lcd.show("Spd {:.2f} m/s".format(speed), "Dist {:.2f} m".format(dist))
+            showLines("Spd {:.2f} m/s".format(speed), "Dist {:.2f} m".format(dist))
         else:
-            lcd.show("Temp {:.1f} C".format(tempC), "Stop {:.2f} m".format(getStoppingDistance(BRAKE_DECEL, speed, DELAY)))
+            showLines("Temp {:.1f} C".format(tempC), "Stop {:.2f} m".format(getStoppingDistance(BRAKE_DECEL, speed, DELAY)))
 
         print(dist, speed, tempC, braking)
 
