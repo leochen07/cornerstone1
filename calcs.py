@@ -10,10 +10,6 @@ def getStoppingDistance(brakeDecel, vel, delay):
     return vel**2 / (2 * brakeDecel) + vel * delay
 
 
-def getSpeedOfSound(tempC):
-    return 331.3 + 0.606 * tempC
-
-
 def getEchoDistance(echoTime, soundSpeed):
     return echoTime * soundSpeed / 2
 
