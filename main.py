@@ -22,11 +22,13 @@ i2c = SoftI2C(sda=Pin(7), scl=Pin(8), freq=400000)
 lcd = I2cLcd(i2c, i2c.scan()[0], 2, 16)
 
 pulses = 0
+totalPulses = 0
 
 
 def countPulse(pin):
-    global pulses
+    global pulses, totalPulses
     pulses += 1
+    totalPulses += 1
 
 
 hall.irq(trigger=Pin.IRQ_FALLING, handler=countPulse)
@@ -55,7 +57,9 @@ speed = 0
 badReadings = 0
 braking = False
 screen = 0
-lastScreenButton = 1
+debug = False
+lastRight = False
+lastBoth = False
 lastSpeedTime = time.ticks_ms()
 
 while True:
@@ -71,22 +75,33 @@ while True:
     if badReadings >= READINGS_TO_BRAKE:
         braking = True
 
-    if resetButton.value() == 0:
-        braking = False
-        badReadings = 0
+    left = resetButton.value() == 0
+    right = screenButton.value() == 0
 
-    if screenButton.value() == 0 and lastScreenButton == 1:
-        screen = 1 - screen
-    lastScreenButton = screenButton.value()
+    if left and right and not lastBoth:
+        debug = not debug
+    elif not debug:
+        if left:
+            braking = False
+            badReadings = 0
+        if right and not lastRight:
+            screen = 1 - screen
+    lastBoth = left and right
+    lastRight = right
 
-    brakeLed.value(braking)
+    if debug:
+        brakeLed.value(hall.value() == 0)
+    else:
+        brakeLed.value(braking)
 
-    if time.ticks_diff(now, lastSpeedTime) > 500:
+    if time.ticks_diff(now, lastSpeedTime) > (200 if debug else 500):
         speed = getWheelSpeed(pulses, time.ticks_diff(now, lastSpeedTime) / 1000, WHEEL_CIRCUMFERENCE)
         pulses = 0
         lastSpeedTime = now
 
-        if braking:
+        if debug:
+            showLines("Dist {:.2f} m".format(dist), "Mag {} L{} R{}".format(totalPulses, int(left), int(right)))
+        elif braking:
             showLines("E-BRAKE", "Dist {:.2f} m".format(dist))
         elif screen == 0:
             showLines("Spd {:.2f} m/s".format(speed), "Dist {:.2f} m".format(dist))
