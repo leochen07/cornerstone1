@@ -18,7 +18,7 @@ resetButton = Pin(14, Pin.IN, Pin.PULL_UP)
 screenButton = Pin(10, Pin.IN, Pin.PULL_UP)
 brakeLed = Pin("LED", Pin.OUT)
 
-i2c = SoftI2C(sda=Pin(7), scl=Pin(8), freq=400000)
+i2c = SoftI2C(sda=Pin(8), scl=Pin(7), freq=400000)
 lcd = I2cLcd(i2c, i2c.scan()[0], 2, 16)
 
 pulses = 0
