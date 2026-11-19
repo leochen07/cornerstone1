@@ -108,6 +108,6 @@ while True:
         else:
             showLines("Stop {:.2f} m".format(getStoppingDistance(BRAKE_DECEL, speed, DELAY)), "Dist {:.2f} m".format(dist))
 
-        print(dist, speed, braking)
+        print(dist, speed, braking, debug, int(left), int(right), totalPulses)
 
     time.sleep_ms(50)
