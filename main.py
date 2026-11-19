@@ -11,8 +11,8 @@ MAX_DISTANCE = 4.0
 SOUND_SPEED = 343
 READINGS_TO_BRAKE = 3
 
-trig = Pin(0, Pin.OUT)
-echo = Pin(1, Pin.IN)
+trig = Pin(3, Pin.OUT)
+echo = Pin(2, Pin.IN)
 hall = Pin(15, Pin.IN, Pin.PULL_UP)
 resetButton = Pin(11, Pin.IN, Pin.PULL_UP)
 screenButton = Pin(12, Pin.IN, Pin.PULL_UP)
