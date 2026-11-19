@@ -14,8 +14,8 @@ READINGS_TO_BRAKE = 3
 trig = Pin(3, Pin.OUT)
 echo = Pin(2, Pin.IN)
 hall = Pin(0, Pin.IN, Pin.PULL_UP)
-resetButton = Pin(11, Pin.IN, Pin.PULL_UP)
-screenButton = Pin(12, Pin.IN, Pin.PULL_UP)
+resetButton = Pin(14, Pin.IN, Pin.PULL_UP)
+screenButton = Pin(10, Pin.IN, Pin.PULL_UP)
 brakeLed = Pin("LED", Pin.OUT)
 
 i2c = SoftI2C(sda=Pin(7), scl=Pin(8), freq=400000)
