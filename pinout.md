@@ -1,0 +1,26 @@
+Quick Reference
+
+Hall effect
+Out - Pin1
+VCC - VSYS
+GND - GND1
+
+Ultrasonic
+VCC - VBUS
+ECHO - GPIO2
+TRIG - GPIO3
+GND - GND 1
+
+LCD
+SDA - GPIO8
+SCL - GPIO7
+VCC - VBUS
+GND - GND6
+
+Button 1
+INP - GPIO10
+GND - GND4
+
+Button 2
+INP - GPIO14
+GND - GND4
